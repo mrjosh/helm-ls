@@ -3,7 +3,7 @@ export BIN=$(ROOT)/bin
 export GOBIN?=$(BIN)
 export GO=$(shell which go)
 export PACKAGE_NAME=github.com/mrjosh/helm-ls
-export GOLANG_CROSS_VERSION=v1.23
+export GOLANG_CROSS_VERSION=v1.26
 export CGO_ENABLED=1
 
 $(eval GIT_COMMIT=$(shell git rev-parse --short HEAD))
@@ -19,23 +19,17 @@ $(info Found gotestsum at: $(TEST_RUNNER))
 export TEST_RUNNER
 export LINTER=$(GOBIN)/golangci-lint
 export LINTERCMD=run --no-config -v \
-	--print-linter-name \
-	--skip-files ".*.gen.go" \
-	--skip-files ".*_test.go" \
-	--sort-results \
-	--disable-all \
+	--tests=false \
+	--default=none \
 	--enable=gocyclo \
 	--enable=ineffassign \
 	--enable=revive \
 	--enable=errcheck \
 	--enable=goconst \
-	--enable=megacheck \
 	--enable=misspell \
 	--enable=unused \
-	--enable=typecheck \
 	--enable=staticcheck \
-	--enable=govet \
-	--enable=gosimple
+	--enable=govet
 
 all:
 	@$(GO) build -ldflags ${GO_LDFLAGS} -o bin/helm_ls .
@@ -52,12 +46,11 @@ lint:
 
 # for ci jobs, runs lint against the changed packages in the commit
 ci-lint:
-	@$(LINTER) $(LINTERCMD) --deadline 10m ./...
+	@$(LINTER) $(LINTERCMD) --timeout 10m ./...
 
 # Check if golangci-lint not exists, then install it
 install-metalinter:
-	@$(GO) get -v github.com/golangci/golangci-lint/cmd/golangci-lint@v1.53.2
-	@$(GO) install -v github.com/golangci/golangci-lint/cmd/golangci-lint@v1.53.2
+	@$(GO) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 install-testrunner:
 	@$(GO) install -v gotest.tools/gotestsum@latest
