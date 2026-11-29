@@ -46,14 +46,14 @@ func (h HoverResultsWithFiles) format(rootURI uri.URI, codeLanguage string) stri
 	return formatted
 }
 
-func BuildHoverResponse(value string, wordRange lsp.Range) *lsp.Hover {
+func BuildHoverResponse(value string, wordRange *lsp.Range) *lsp.Hover {
 	content := lsp.MarkupContent{
 		Kind:  lsp.Markdown,
 		Value: value,
 	}
 	result := lsp.Hover{
 		Contents: content,
-		Range:    &wordRange,
+		Range:    wordRange,
 	}
 	return &result
 }

@@ -29,7 +29,7 @@ func (h *TemplateHandler) Hover(ctx context.Context, params *lsp.HoverParams) (r
 	for _, usecase := range usecases {
 		if usecase.AppropriateForNode() {
 			result, err := usecase.Hover()
-			return protocol.BuildHoverResponse(result, wordRange), err
+			return protocol.BuildHoverResponse(result, &wordRange), err
 		}
 	}
 

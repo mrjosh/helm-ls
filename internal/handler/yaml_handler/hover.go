@@ -28,15 +28,18 @@ func (h *YamlHandler) Hover(ctx context.Context, params *lsp.HoverParams) (*lsp.
 
 	valuesResult, valuesErr := h.otherValuesFilesHover(params, templateContext)
 
-	if yamlResult == nil {
-		yamlResult = &lsp.Hover{}
+	yamllsValue := ""
+	var yamllsRange *lsp.Range
+	if yamlResult != nil {
+		yamllsValue = yamlResult.Contents.Value
+		yamllsRange = yamlResult.Range
 	}
 
-	yamlResult.Contents.Value = yamlResult.Contents.Value + "\n\n" + templateContext.Format() + "\n\n" + valuesResult
+	result := protocol.BuildHoverResponse(yamllsValue+"\n\n"+templateContext.Format()+"\n\n"+valuesResult, yamllsRange)
 
 	// IDEA: get the definitions from other values files and include comments (documentation) in the result
 
-	return yamlResult, errors.Join(yamllsErr, valuesErr)
+	return result, errors.Join(yamllsErr, valuesErr)
 }
 
 func (h *YamlHandler) otherValuesFilesHover(params *lsp.HoverParams, templateContext symboltable.TemplateContext) (string, error) {
