@@ -13,7 +13,7 @@ jobs:
     name: tests
     strategy:
       matrix:
-        go-version: [1.23]
+        go-version: ["1.26"]
         os: [ubuntu-latest, macos-latest, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
