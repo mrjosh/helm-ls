@@ -136,7 +136,7 @@ func TestYamllsDiagnosticsIntegrationWithSchema(t *testing.T) {
 		Severity:           1,
 		Code:               0,
 		CodeDescription:    nil,
-		Source:             "yaml-schema: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/MOCKED-VERSION-standalone-strict/_definitions.json",
+		Source:             "yaml-schema: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/MOCKED-VERSION-standalone-strict/_definitions.json#%2Fdefinitions%2Fio.k8s.api.core.v1.Service",
 		Message:            "Yamlls: Property wrong is not allowed.",
 		Tags:               nil,
 		RelatedInformation: nil,

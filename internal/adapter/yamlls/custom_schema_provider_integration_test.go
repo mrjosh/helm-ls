@@ -57,7 +57,7 @@ func TestYamllsCustomSchemaProviderDiagnosticsIntegration(t *testing.T) {
 	}
 
 	assert.Len(t, diagnostic, 1)
-	assert.Equal(t, "Yamlls: Incorrect type. Expected \"address\".", diagnostic[0].Message)
+	assert.Equal(t, "Yamlls: Incorrect type. Expected \"object\".", diagnostic[0].Message)
 }
 
 func TestYamllsCustomSchemaProviderCompletionIntegration(t *testing.T) {
