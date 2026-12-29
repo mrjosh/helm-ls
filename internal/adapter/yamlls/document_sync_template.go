@@ -105,7 +105,7 @@ func (yamllsConnector Connector) DocumentDidChangeFullSyncTemplate(doc *document
 		},
 	}
 
-	logger.Println("Sending DocumentDidChange with full sync", fullSyncParams)
+	logger.Debug("Sending DocumentDidChange with full sync", fullSyncParams)
 	yamllsConnector.DocumentDidChangeFullSync(&fullSyncParams)
 }
 
