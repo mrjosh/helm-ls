@@ -1,6 +1,7 @@
 package util
 
 import (
+	"bytes"
 	"regexp"
 	"strings"
 
@@ -55,9 +56,7 @@ func WordAt(str string, index int) string {
 func PositionToIndex(pos protocol.Position, content []byte) int {
 	index := 0
 	for i := 0; i < int(pos.Line); i++ {
-		if i < int(pos.Line) {
-			index = index + strings.Index(string(content[index:]), "\n") + 1
-		}
+		index += bytes.IndexByte(content[index:], '\n') + 1
 	}
 
 	index = index + int(pos.Character)
