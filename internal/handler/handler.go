@@ -35,13 +35,19 @@ func StartHandler(stream io.ReadWriteCloser) {
 	logger, _ := zap.NewProduction()
 
 	server := newHandler(nil, nil)
-	_, conn, client := protocol.NewServer(context.Background(),
-		server,
-		jsonrpc2.NewStream(stream),
-		logger,
-	)
+
+	// The steps of protocol.NewServer, but the server gets its connection
+	// and client before the connection starts handling messages, so a
+	// handler such as Exit never sees them unset.
+	conn := jsonrpc2.NewConn(jsonrpc2.NewStream(stream))
+	client := protocol.ClientDispatcher(conn, logger.Named("client"))
+	ctx := protocol.WithClient(context.Background(), client)
 	server.connPool = conn
 	server.setClient(client)
+
+	conn.Go(ctx, protocol.Handlers(
+		protocol.ServerHandler(server, jsonrpc2.MethodNotFoundHandler),
+	))
 
 	<-conn.Done()
 }
