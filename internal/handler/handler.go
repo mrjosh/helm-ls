@@ -159,7 +159,7 @@ func (h *ServerHandler) ExecuteCommand(ctx context.Context, params *lsp.ExecuteC
 
 // Exit implements protocol.Server.
 func (h *ServerHandler) Exit(ctx context.Context) (err error) {
-	return nil
+	return h.connPool.Close()
 }
 
 // FoldingRanges implements protocol.Server.
@@ -283,8 +283,10 @@ func (h *ServerHandler) ShowDocument(ctx context.Context, params *lsp.ShowDocume
 }
 
 // Shutdown implements protocol.Server.
+// The connection stays open, so that the response reaches the client,
+// until the exit notification.
 func (h *ServerHandler) Shutdown(ctx context.Context) (err error) {
-	return h.connPool.Close()
+	return nil
 }
 
 // SignatureHelp implements protocol.Server.
