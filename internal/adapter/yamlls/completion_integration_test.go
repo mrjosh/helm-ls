@@ -4,6 +4,7 @@ package yamlls
 
 import (
 	"context"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -68,7 +69,9 @@ func TestYamllsCompletionIntegration(t *testing.T) {
 		tt := tt1
 		t.Run(tt.desc, func(t *testing.T) {
 			t.Parallel()
-			yamllsConnector, documents, _ := getYamllsConnector(t, config, &DefaultCustomHandler)
+			fileURI := uri.File(tt.file)
+			workspaceURI := uri.File(filepath.Dir(filepath.Dir(fileURI.Filename())))
+			yamllsConnector, documents, _ := getYamllsConnector(t, config, &DefaultCustomHandler, workspaceURI)
 			openFile(t, documents, tt.file, yamllsConnector)
 
 			assert.EventuallyWithT(t, func(c *assert.CollectT) {

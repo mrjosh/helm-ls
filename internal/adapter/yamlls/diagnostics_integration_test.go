@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -118,7 +120,32 @@ func TestYamllsDiagnosticsIntegrationWithSchema(t *testing.T) {
 	t.Parallel()
 
 	config := util.DefaultConfig.YamllsConfiguration
-	yamllsConnector, documents, diagnosticsChan := getYamllsConnector(t, config, &DefaultCustomHandler)
+	schemaDir := t.TempDir()
+	schemaFile := filepath.Join(schemaDir, "service.schema.json")
+	schema := `{
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"type": "object",
+		"properties": {
+			"apiVersion": {"type": "string"},
+			"kind": {"enum": ["Service"]},
+			"metadata": {"type": "object"},
+			"spec": {"type": "object"}
+		},
+		"additionalProperties": false
+	}`
+	if err := os.WriteFile(schemaFile, []byte(schema), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	settings := util.DefaultYamllsSettings
+	settings.Schemas = map[string]string{
+		string(uri.File(schemaFile)): "templates/**",
+	}
+	settings.YamllsSchemaStoreSettings = util.YamllsSchemaStoreSettings{Enable: false}
+	config.YamllsSettings = settings
+
+	workspaceURI := uri.File(filepath.Join("..", "..", "..", "testdata", "example"))
+	yamllsConnector, documents, diagnosticsChan := getYamllsConnector(t, config, &DefaultCustomHandler, workspaceURI)
 	file := filepath.Join("..", "..", "..", "testdata", "example", "templates", "service.yaml")
 	openFile(t, documents, file, yamllsConnector)
 
@@ -136,7 +163,7 @@ func TestYamllsDiagnosticsIntegrationWithSchema(t *testing.T) {
 		Severity:           1,
 		Code:               0,
 		CodeDescription:    nil,
-		Source:             "yaml-schema: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/MOCKED-VERSION-standalone-strict/_definitions.json#%2Fdefinitions%2Fio.k8s.api.core.v1.Service",
+		Source:             "yaml-schema: " + string(uri.File(schemaFile)),
 		Message:            "Yamlls: Property wrong is not allowed.",
 		Tags:               nil,
 		RelatedInformation: nil,
@@ -154,13 +181,22 @@ func TestYamllsDiagnosticsIntegrationWithSchema(t *testing.T) {
 		}
 	}
 
-	regex := regexp.MustCompile(`/v\d+\.\d+\.\d+-standalone-strict/`)
-
 	for i := range diagnostic {
-		diagnostic[i].Source = regex.ReplaceAllString(diagnostic[i].Source, "/MOCKED-VERSION-standalone-strict/")
 		diagnostic[i].Data = map[string]any{}
 		diagnostic[i].Code = 0
 	}
+
+	const schemaSourcePrefix = "yaml-schema: "
+	assert.True(t, strings.HasPrefix(diagnostic[0].Source, schemaSourcePrefix))
+	schemaSource := uri.URI(strings.TrimPrefix(diagnostic[0].Source, schemaSourcePrefix))
+	schemaSourcePath := filepath.Clean(schemaSource.Filename())
+	expectedSchemaPath := filepath.Clean(schemaFile)
+	if runtime.GOOS == "windows" {
+		schemaSourcePath = strings.ToLower(schemaSourcePath)
+		expectedSchemaPath = strings.ToLower(expectedSchemaPath)
+	}
+	assert.Equal(t, expectedSchemaPath, schemaSourcePath)
+	expected.Source = diagnostic[0].Source
 
 	assert.Contains(t, diagnostic, expected)
 	assert.Len(t, diagnostic, 1)

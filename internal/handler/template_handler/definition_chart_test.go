@@ -17,11 +17,7 @@ import (
 	"go.lsp.dev/uri"
 )
 
-var (
-	rootUri           = uri.File("../../../testdata/dependenciesExample/")
-	fileURI           = uri.File("../../../testdata/dependenciesExample/templates/deployment.yaml")
-	fileURIInSubchart = uri.File("../../../testdata/dependenciesExample/charts/subchartexample/templates/subchart.yaml")
-)
+var rootUri = uri.File("../../../testdata/dependenciesExample/")
 
 type testCase struct {
 	// Must be content of a line in the file fileURI
@@ -33,8 +29,16 @@ type testCase struct {
 	inSubchart             bool
 }
 
-// Test definition on a real chart found in $rootUri
+// Test definition on a real chart found in the test fixture.
 func TestDefinitionChart(t *testing.T) {
+	rootDir := t.TempDir()
+	if err := os.CopyFS(rootDir, os.DirFS("../../../testdata/dependenciesExample")); err != nil {
+		t.Fatal(err)
+	}
+	rootUri := uri.File(rootDir)
+	fileURI := uri.File(filepath.Join(rootDir, "templates", "deployment.yaml"))
+	fileURIInSubchart := uri.File(filepath.Join(rootDir, "charts", "subchartexample", "templates", "subchart.yaml"))
+
 	testCases := []testCase{
 		{
 			`{{ include "common.na^mes.name" . }}`,

@@ -47,7 +47,7 @@ func (proc readWriteCloseMock) Close() error {
 	return nil
 }
 
-func getYamllsConnector(t *testing.T, config util.YamllsConfiguration, customHandler *CustomHandler) (*Connector, *document.DocumentStore, chan lsp.PublishDiagnosticsParams) {
+func getYamllsConnector(t *testing.T, config util.YamllsConfiguration, customHandler *CustomHandler, workspaceURIs ...uri.URI) (*Connector, *document.DocumentStore, chan lsp.PublishDiagnosticsParams) {
 	dir := t.TempDir()
 	documents := document.NewDocumentStore()
 	diagnosticsChan := make(chan lsp.PublishDiagnosticsParams, 10000) // set a big size for tests where the channel is not read (prevents deadlock)
@@ -61,7 +61,11 @@ func getYamllsConnector(t *testing.T, config util.YamllsConfiguration, customHan
 		t.Fatal("Could not connect to yaml-language-server")
 	}
 
-	yamllsConnector.CallInitialize(context.Background(), uri.File(dir))
+	workspaceURI := uri.File(dir)
+	if len(workspaceURIs) > 0 {
+		workspaceURI = workspaceURIs[0]
+	}
+	yamllsConnector.CallInitialize(context.Background(), workspaceURI)
 
 	return yamllsConnector, documents, diagnosticsChan
 }
